@@ -4,6 +4,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from src.config import settings
 from src.api.routes.auth import router as auth_router
+from src.api.routes.categories import router as categories_router
+from src.api.routes.expenses import router as expenses_router
+from src.api.routes.income import router as income_router
+from src.api.routes.balance_adjustments import router as balance_adjustments_router
+from src.api.routes.dashboard import router as dashboard_router
+from src.api.routes.budgets import router as budgets_router
+
 
 app = FastAPI(
     title="Spendly API",
@@ -21,7 +28,12 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
-
+app.include_router(categories_router)
+app.include_router(expenses_router)
+app.include_router(income_router)
+app.include_router(balance_adjustments_router)
+app.include_router(dashboard_router)
+app.include_router(budgets_router)
 
 @app.get("/")
 def root():

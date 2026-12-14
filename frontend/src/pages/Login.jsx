@@ -2,9 +2,12 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/axios'
+import { useAuth } from '../context/AuthContext'
+
 
 function Login() {
   const navigate = useNavigate()
+  const { login } = useAuth()
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,9 +25,17 @@ function Login() {
         password,
       })
 
-      localStorage.setItem('access_token', response.data.access_token)
+      const token = response.data.access_token
 
-      navigate('/')
+      const profileResponse = await api.get('/auth/me', {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      })
+      console.log('Logged-in user profile:', profileResponse.data)
+      login(token, profileResponse.data)
+
+      navigate('/dashboard')
     } catch (error) {
       setError(
         error.response?.data?.detail || 'Unable to login. Please try again.'

@@ -7,6 +7,7 @@ from src.adapters.persistence.user_repository import SQLAlchemyUserRepository
 from src.application.use_cases.register_user import RegisterUser
 from src.application.use_cases.login_user import LoginUser
 from src.api.dependencies.auth import get_current_user
+from src.adapters.persistence.income_repository import SQLAlchemyIncomeRepository
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -21,13 +22,19 @@ def register_user(
     db: Session = Depends(get_db),
 ):
     user_repository = SQLAlchemyUserRepository(db)
-    register_use_case = RegisterUser(user_repository)
+    income_repository = SQLAlchemyIncomeRepository(db)
+
+    register_use_case = RegisterUser(
+        user_repository,
+        income_repository,
+    )
 
     try:
         user = register_use_case.execute(
             full_name=request.full_name,
             email=str(request.email),
             password=request.password,
+            monthly_earning=request.monthly_earning,
         )
     except ValueError as error:
         raise HTTPException(

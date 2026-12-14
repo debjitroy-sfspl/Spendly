@@ -1,6 +1,6 @@
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, sessionmaker, Session
 
 from src.config import settings
 
@@ -23,3 +23,10 @@ SessionLocal = sessionmaker(
 # Base class for all SQLAlchemy models
 class Base(DeclarativeBase):
     pass
+
+def get_db():
+    db: Session = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

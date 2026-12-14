@@ -4,19 +4,30 @@ import {
   ArrowLeftRight,
   ChartNoAxesCombined,
   Wallet,
-  Settings,
+  LogOut,
+  Tags,
 } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
 
+import { NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 
 const navigationItems = [
   { label: 'Dashboard', icon: LayoutDashboard },
   { label: 'Transactions', icon: ArrowLeftRight },
+  { label: 'Categories', icon: Tags },
   { label: 'Analytics', icon: ChartNoAxesCombined },
   { label: 'Budgets', icon: Wallet },
 ]
 
 function Sidebar() {
+  const navigate = useNavigate()
+  const { logout } = useAuth()
+
+  const handleLogout = () => {
+    logout()
+    navigate('/', { replace: true })
+  }
+
   return (
     <aside className="w-64 min-h-screen border-r border-white/10 bg-[#0b1220] p-6 flex flex-col">
       {/* Brand */}
@@ -31,19 +42,18 @@ function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-2">
-
         {navigationItems.map((item) => {
           const Icon = item.icon
 
           const path = item.label === 'Dashboard'
-            ? '/'
+            ? '/dashboard'
             : `/${item.label.toLowerCase()}`
 
           return (
             <NavLink
               key={item.label}
               to={path}
-              end={path === '/'}
+              end={path === '/dashboard'}
               className={({ isActive }) =>
                 `w-full flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition ${
                   isActive
@@ -57,13 +67,15 @@ function Sidebar() {
             </NavLink>
           )
         })}
-
       </nav>
 
-      {/* Settings */}
-      <button className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-400 hover:bg-white/5 hover:text-white">
-        <Settings size={19} />
-        Settings
+      {/* Logout */}
+      <button
+        onClick={handleLogout}
+        className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm text-slate-400 hover:bg-red-400/10 hover:text-red-400 transition"
+      >
+        <LogOut size={19} />
+        Logout
       </button>
     </aside>
   )

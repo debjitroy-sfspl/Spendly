@@ -20,6 +20,7 @@ class SQLAlchemyUserRepository(UserRepository):
             full_name=user.full_name,
             email=user.email,
             hashed_password=user.hashed_password,
+            monthly_earning=user.monthly_earning,
             is_active=user.is_active,
         )
 
@@ -56,6 +57,7 @@ class SQLAlchemyUserRepository(UserRepository):
             full_name=user_model.full_name,
             email=user_model.email,
             hashed_password=user_model.hashed_password,
+            monthly_earning=user_model.monthly_earning,
             is_active=user_model.is_active,
             created_at=user_model.created_at,
         )

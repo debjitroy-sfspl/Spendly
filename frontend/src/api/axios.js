@@ -1,3 +1,4 @@
+
 import axios from 'axios'
 
 const api = axios.create({
@@ -6,5 +7,39 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 })
+
+// Attach JWT automatically to every API request
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('access_token')
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+
+// Handle expired or invalid JWT tokens
+api.interceptors.response.use(
+  (response) => {
+    return response
+  },
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem('access_token')
+      window.location.href = '/login'
+    }
+
+    return Promise.reject(error)
+  }
+)
+
+
 
 export default api
